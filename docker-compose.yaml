@@ -1,0 +1,68 @@
+# TrialSync local development stack (Docker Compose)
+#
+#   docker compose up -d --build
+#
+# Exposes Nginx on http://127.0.0.1:8081 and PostgreSQL on 127.0.0.1:5432
+# so you can run the backend/frontend locally or connect DB tools.
+
+services:
+  db:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: trialsync
+      POSTGRES_USER: trialsync
+      POSTGRES_PASSWORD: trialsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - trialsync-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trialsync -d trialsync"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  backend:
+    build:
+      context: sp-backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/trialsync
+      DATABASE_USERNAME: trialsync
+      DATABASE_PASSWORD: trialsync
+      DATABASE_POOL_SIZE: 10
+      PORT: 8000
+      TRIALSYNC_ENVIRONMENT: development
+      TRIALSYNC_DEBUG: "false"
+      TRIALSYNC_AUTH_SECRET: dev-secret-that-is-at-least-32-characters-long
+      TRIALSYNC_ACCESS_TOKEN_MINUTES: 480
+      TRIALSYNC_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:8081
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      TRIALSYNC_EXTRACTION_PROVIDER: rule_based
+      TRIALSYNC_SCREENING_CHAT_PROVIDER: canonical
+      TRIALSYNC_TERMINOLOGY_SUGGESTIONS_ENABLED: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - 8000
+
+  frontend:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    expose:
+      - 80
+
+volumes:
+  trialsync-db-data:

@@ -8,9 +8,9 @@ has no host port. Configure Cloudflare Tunnel with origin
 
 ## GitHub Actions CI and manual deployment
 
-R2 currently implements GitHub Actions CI only. The workflow in
-`.github/workflows/ci.yml` runs the repository verification gate against PostgreSQL, audits Python
-dependencies, and builds both application images without provider or deployment credentials.
+GitHub Actions CI runs the repository verification gate against PostgreSQL, builds both application
+images, and runs backend (Java/Spring Boot + Flyway) and frontend (React + Vite) tests without
+provider or deployment credentials. Automated CD is intentionally deferred.
 
 Automated CD is intentionally deferred. Until it is needed, deploy the exact commit that passed
 CI with the manual Compose procedure below. This keeps the controlled academic deployment simple
@@ -43,8 +43,8 @@ After R7 is implemented, set `GEMINI_API_KEY` through the protected GitHub produ
 environment when Gemini summaries are enabled. CI and image builds must not receive either
 provider key.
 
-Start the complete stack. The `migrate` service runs `alembic upgrade head`
-after PostgreSQL is healthy, and the API is not started until it succeeds.
+Start the complete stack. Flyway runs migrations automatically on Spring Boot startup,
+and Compose starts the backend only after PostgreSQL is healthy.
 
 ```bash
 docker compose --env-file .env.production -f compose.prod.yaml up -d --build --wait
@@ -73,12 +73,11 @@ docker compose --env-file .env.production -f compose.prod.yaml ps
 Inspect service logs:
 
 ```bash
-docker compose --env-file .env.production -f compose.prod.yaml logs --follow frontend backend migrate db
+docker compose --env-file .env.production -f compose.prod.yaml logs --follow frontend backend db
 ```
 
 To upgrade from Git, review the changes, confirm the commit passed CI, rebuild images, and rerun
-the same health-gated deployment command. The migration job is idempotent when already at the
-Alembic head revision.
+the same health-gated deployment command. Flyway is idempotent when already at the current schema.
 
 ```bash
 git pull --ff-only
@@ -95,7 +94,7 @@ docker compose --env-file .env.production -f compose.prod.yaml ps
 ```
 
 Do not delete the PostgreSQL volume during a routine deployment. For a migration-changing
-release, create a backup before the rollout and inspect the `migrate` service if readiness fails.
+release, create a backup before the rollout and inspect the `backend` service if readiness fails.
 
 ## Database backup and restore
 

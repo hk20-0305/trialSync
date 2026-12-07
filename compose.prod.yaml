@@ -1,0 +1,94 @@
+# TrialSync production stack (Docker Compose)
+#
+#   docker compose --env-file .env.production -f compose.prod.yaml up -d --build --wait
+#
+# Only Nginx (frontend) is published to the host at 127.0.0.1:8081.
+# PostgreSQL and the backend are on the private Compose network.
+#
+# Required environment (supplied via --env-file .env.production):
+#   POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD
+#   DATABASE_POOL_SIZE, TRIALSYNC_AUTH_SECRET, TRIALSYNC_CORS_ORIGINS
+#   GROQ_API_KEY, GEMINI_API_KEY, TRIALSYNC_LOINC_* (optional providers)
+
+services:
+  db:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trialsync}
+      POSTGRES_USER: ${POSTGRES_USER:-trialsync}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - trialsync-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trialsync} -d ${POSTGRES_DB:-trialsync}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  backend:
+    build:
+      context: sp-backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-trialsync}
+      DATABASE_USERNAME: ${POSTGRES_USER:-trialsync}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      PORT: 8000
+      TRIALSYNC_ENVIRONMENT: production
+      TRIALSYNC_DEBUG: "false"
+      TRIALSYNC_AUTH_SECRET: ${TRIALSYNC_AUTH_SECRET}
+      TRIALSYNC_ACCESS_TOKEN_MINUTES: 480
+      TRIALSYNC_CORS_ORIGINS: ${TRIALSYNC_CORS_ORIGINS}
+      TRIALSYNC_SCREENING_BATCH_MAX_PATIENTS: 50
+      TRIALSYNC_SCREENING_BATCH_MAX_TRIALS: 10
+      TRIALSYNC_SCREENING_BATCH_MAX_PAIRS: 500
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      TRIALSYNC_GROQ_MODEL: openai/gpt-oss-20b
+      TRIALSYNC_EXTRACTION_PROVIDER: groq
+      TRIALSYNC_SCREENING_CHAT_PROVIDER: auto
+      TRIALSYNC_PROVIDER_TIMEOUT_SECONDS: 12.0
+      TRIALSYNC_PROVIDER_MAX_RETRIES: 1
+      TRIALSYNC_PROVIDER_MAX_INPUT_CHARS: 100000
+      TRIALSYNC_SCREENING_CHAT_MESSAGE_MAX_CHARS: 1000
+      TRIALSYNC_SCREENING_CHAT_MAX_MESSAGES: 10
+      TRIALSYNC_SCREENING_CHAT_MAX_ANSWER_CHARS: 2000
+      TRIALSYNC_TERMINOLOGY_SUGGESTIONS_ENABLED: "true"
+      TRIALSYNC_TERMINOLOGY_TIMEOUT_SECONDS: 5.0
+      TRIALSYNC_TERMINOLOGY_MAX_RESULTS: 5
+      TRIALSYNC_LOINC_USERNAME: ${TRIALSYNC_LOINC_USERNAME}
+      TRIALSYNC_LOINC_PASSWORD: ${TRIALSYNC_LOINC_PASSWORD}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      TRIALSYNC_ELIGIBILITY_RAG_PROVIDER: gemini
+      TRIALSYNC_GEMINI_MODEL: gemini-1.5-flash
+      TRIALSYNC_RAG_TIMEOUT_SECONDS: 15.0
+      TRIALSYNC_RAG_TOP_K: 5
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - 8000
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 4 http://127.0.0.1:8000/health/live || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+    expose:
+      - 80
+
+volumes:
+  trialsync-db-data:
