@@ -84,7 +84,7 @@ LABEL org.opencontainers.image.title="trialsync-backend" \
 ENV HOME=/home/trialsync \
     PORT=8000 \
     DATABASE_POOL_SIZE=10 \
-    JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+    JAVA_OPTS="-XX:MaxRAMPercentage=50.0 -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
 
 EXPOSE 8000
 
