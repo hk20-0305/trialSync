@@ -44,12 +44,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: sp-backend/pom.xml
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -58,11 +59,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Install backend dependencies
-        run: |
-          python -m venv backend/.venv
-          backend/.venv/bin/python -m pip install --upgrade pip
-          backend/.venv/bin/python -m pip install --editable "backend[dev]"
+      - name: Resolve backend dependencies
+        run: cd sp-backend && mvn -B --no-transfer-progress dependency:resolve
 
       - name: Install frontend dependencies
         run: npm ci --prefix web
@@ -75,7 +73,9 @@ jobs:
       - name: Create ephemeral CI environment file
         run: |
           printf '%s\n' \
-            'DATABASE_URL=postgresql+psycopg://test:test@127.0.0.1:5432/test' \
+            'DATABASE_URL=jdbc:postgresql://127.0.0.1:5432/test' \
+            'DATABASE_USERNAME=test' \
+            'DATABASE_PASSWORD=test' \
             'TRIALSYNC_ENVIRONMENT=test' \
             'TRIALSYNC_AUTH_SECRET=ci-only-secret-that-is-at-least-32-characters-long' \
             'TRIALSYNC_CORS_ORIGINS=["http://localhost:5173"]' \
@@ -84,11 +84,22 @@ jobs:
             'TRIALSYNC_TERMINOLOGY_SUGGESTIONS_ENABLED=false' \
             > .env
 
-      - name: Run repository verification gate
-        run: make verify
+      - name: Run backend unit tests
+        run: cd sp-backend && mvn -B --no-transfer-progress test
 
-      - name: Audit Python dependencies
-        run: backend/.venv/bin/pip-audit --local
+      - name: Run backend integration tests
+        env:
+          SPRING_PROFILES_ACTIVE: it
+        run: cd sp-backend && mvn -B --no-transfer-progress verify -DskipSurefireTests
+
+      - name: Lint frontend
+        run: npm run lint --prefix web
+
+      - name: Run frontend tests
+        run: npm run test --prefix web
+
+      - name: Build frontend
+        run: npm run build --prefix web
 
   container-build:
     name: Build application images
@@ -100,7 +111,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build backend image
-        run: docker build --file backend/Dockerfile --tag trialsync-backend:ci .
+        run: docker build --file sp-backend/Dockerfile --tag trialsync-backend:ci sp-backend
 
       - name: Build frontend image
         run: >-
