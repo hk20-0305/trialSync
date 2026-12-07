@@ -21,6 +21,10 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/trialsync}
     username: ${DATABASE_USERNAME:postgres}
     password: ${DATABASE_PASSWORD:postgres}
+    hikari:
+      # Test runs must not depend on (or exhaust) the shared pool; the fallback keeps
+      # integration tests bootable when DATABASE_POOL_SIZE is absent from the environment.
+      maximum-pool-size: ${DATABASE_POOL_SIZE:5}
 trialsync:
   environment: test
   auth-secret: test-secret-that-is-at-least-32-characters-long

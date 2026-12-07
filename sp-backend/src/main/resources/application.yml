@@ -12,7 +12,10 @@ spring:
     password: ${DATABASE_PASSWORD}
     hikari:
       pool-name: trialsync-pool
-      maximum-pool-size: ${DATABASE_POOL_SIZE}
+      # 10 mirrors the Dockerfile default. The fallback matters: without it an unset
+      # DATABASE_POOL_SIZE leaves the literal ${...} text, which fails int conversion
+      # during binding (NumberFormatException) instead of falling back to a sane size.
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
   jpa:
     open-in-view: false
     hibernate:

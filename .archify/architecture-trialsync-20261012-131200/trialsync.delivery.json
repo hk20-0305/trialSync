@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "79341ba4-5d0d-4751-9163-582810aa523b",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\PROJECT\\TrialSync\\.archify\\architecture-trialsync-20261012-131200\\candidate.json",
+  "output": "D:\\PROJECT\\TrialSync\\.archify\\architecture-trialsync-20261012-131200\\trialsync.html",
+  "specification": {
+    "sha256": "9110a29c860157dfa7554d9a51537a7e7aee0b4d7a7de661eee861158a715847",
+    "bytes": 11477
+  },
+  "artifact": {
+    "sha256": "ba143321e4edd7047d0f946ab25351112c73cfbbaacdcdb8e8016d32b469e204",
+    "bytes": 782290
+  }
+}

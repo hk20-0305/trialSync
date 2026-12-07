@@ -78,10 +78,9 @@ LABEL org.opencontainers.image.title="trialsync-backend" \
       org.opencontainers.image.description="TrialSync backend API (Spring Boot 3.3.5 on Java 21)" \
       org.opencontainers.image.source="https://github.com/hk20-0305/TrialSync.git"
 
-# PORT defaults to 8000, matching server.port in application.yml. The pool size
-# has no default there (${DATABASE_POOL_SIZE} without a fallback), so a modest
-# value is supplied here to keep the image runnable on its own; a deployment
-# overrides both with -e / the compose environment.
+# PORT and DATABASE_POOL_SIZE are set explicitly so the image is runnable on its
+# own; application.yml has matching fallbacks (${PORT:8000}, ${DATABASE_POOL_SIZE:10})
+# and a deployment overrides both with -e / the compose environment.
 ENV HOME=/home/trialsync \
     PORT=8000 \
     DATABASE_POOL_SIZE=10 \

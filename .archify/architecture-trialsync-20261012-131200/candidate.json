@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TrialSync System Architecture",
+    "subtitle": "Clinical trial screening - React SPA + Spring Boot 3 API",
+    "output": ".archify/architecture-trialsync-20261012-131200/trialsync.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/hk20-0305/TrialSync.git",
+      "revision": "1586be2852f65f299cf06f187d0e67bcb4375ebd",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Clinician",
+      "sublabel": "Browser (React 19 SPA)",
+      "pos": [
+        40,
+        440
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "web/src/main.jsx",
+          "line": 1,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "react_router",
+      "type": "frontend",
+      "label": "React App",
+      "sublabel": "Router + AuthContext + ThemeProvider",
+      "pos": [
+        270,
+        440
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "Vite react-router-dom 7",
+      "sources": [
+        {
+          "path": "web/src/main.jsx",
+          "line": 3,
+          "end_line": 21
+        }
+      ]
+    },
+    {
+      "id": "api_client",
+      "type": "frontend",
+      "label": "API Client",
+      "sublabel": "fetch + Bearer JWT",
+      "pos": [
+        270,
+        280
+      ],
+      "size": [
+        160,
+        60
+      ],
+      "sources": [
+        {
+          "path": "web/src/api/client.js",
+          "line": 17,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "security_filter",
+      "type": "security",
+      "label": "Security Filter",
+      "sublabel": "JWT verify + CORS guard",
+      "pos": [
+        540,
+        440
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "PBKDF2-HMAC-SHA256",
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/security/SecurityFilter.java",
+          "line": 28,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "rest_api",
+      "type": "backend",
+      "label": "REST API Controllers",
+      "sublabel": "Spring Boot 3 :8000",
+      "pos": [
+        820,
+        440
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "OpenAPI / Swagger",
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/controller/ScreeningController.java",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "screening_engine",
+      "type": "backend",
+      "label": "Screening Engine",
+      "sublabel": "Deterministic eligibility + batch",
+      "pos": [
+        820,
+        260
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/service/ScreeningService.java",
+          "line": 46,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "import_pipeline",
+      "type": "backend",
+      "label": "Import Pipeline",
+      "sublabel": "PDF extraction + candidate review",
+      "pos": [
+        820,
+        620
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/service/ImportService.java",
+          "line": 50,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "rag_engine",
+      "type": "backend",
+      "label": "RAG Engine",
+      "sublabel": "LangChain4j embedding + retrieval",
+      "pos": [
+        820,
+        80
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/rag/TrialCriteriaExplanationService.java",
+          "line": 27,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "report_renderer",
+      "type": "backend",
+      "label": "PDF Report Renderer",
+      "sublabel": "Apache PDFBox multi-page",
+      "pos": [
+        540,
+        620
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/report/ScreeningReportPdfRenderer.java",
+          "line": 22,
+          "end_line": 38
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Primary store + Flyway migrations",
+      "pos": [
+        1110,
+        440
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/resources/application.yml",
+          "line": 9,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "vector_store",
+      "type": "database",
+      "label": "Vector Store",
+      "sublabel": "LangChain4j EmbeddingStore",
+      "pos": [
+        1110,
+        80
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/rag/TrialCriteriaIngestionService.java",
+          "line": 46,
+          "end_line": 48
+        }
+      ]
+    },
+    {
+      "id": "groq_api",
+      "type": "cloud",
+      "label": "Groq API",
+      "sublabel": "LLM extraction openai/gpt-oss-20b",
+      "pos": [
+        1110,
+        620
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/nlp/GroqExtractor.java",
+          "line": 19,
+          "end_line": 43
+        }
+      ]
+    },
+    {
+      "id": "gemini_api",
+      "type": "cloud",
+      "label": "Gemini API",
+      "sublabel": "RAG explanation gemini-1.5-flash",
+      "pos": [
+        1110,
+        260
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/rag/TrialCriteriaExplanationService.java",
+          "line": 36,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "terminology_apis",
+      "type": "external",
+      "label": "Terminology APIs",
+      "sublabel": "RxNorm RxNav + LOINC Regenstrief",
+      "pos": [
+        270,
+        100
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "sources": [
+        {
+          "path": "sp-backend/src/main/java/com/trialsync/backend/terminology/TerminologySuggestionService.java",
+          "line": 43,
+          "end_line": 50
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Spring Boot API Process (:8000)",
+      "wraps": [
+        "security_filter",
+        "rest_api",
+        "screening_engine",
+        "import_pipeline",
+        "rag_engine",
+        "report_renderer"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Auth boundary JWT PBKDF2",
+      "wraps": [
+        "security_filter",
+        "rest_api"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "clinician-spa",
+      "from": "browser",
+      "to": "react_router",
+      "label": "browser renders",
+      "variant": "emphasis"
+    },
+    {
+      "id": "spa-apiclient",
+      "from": "react_router",
+      "to": "api_client",
+      "label": "calls",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "apiclient-filter",
+      "from": "api_client",
+      "to": "security_filter",
+      "label": "HTTPS Bearer JWT",
+      "variant": "security"
+    },
+    {
+      "id": "filter-api",
+      "from": "security_filter",
+      "to": "rest_api",
+      "label": "authn request"
+    },
+    {
+      "id": "api-screening",
+      "from": "rest_api",
+      "to": "screening_engine",
+      "label": "run / batch",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "api-import",
+      "from": "rest_api",
+      "to": "import_pipeline",
+      "label": "upload / approve",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "api-rag",
+      "from": "rest_api",
+      "to": "rag_engine",
+      "label": "explain criteria",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "screening-db",
+      "from": "screening_engine",
+      "to": "postgres",
+      "label": "JPA read/write"
+    },
+    {
+      "id": "api-db",
+      "from": "rest_api",
+      "to": "postgres",
+      "label": "JPA (patients/trials)"
+    },
+    {
+      "id": "import-groq",
+      "from": "import_pipeline",
+      "to": "groq_api",
+      "label": "extract candidates",
+      "variant": "dashed"
+    },
+    {
+      "id": "import-db",
+      "from": "import_pipeline",
+      "to": "postgres",
+      "label": "store documents",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "rag-gemini",
+      "from": "rag_engine",
+      "to": "gemini_api",
+      "label": "generate explanation",
+      "variant": "dashed"
+    },
+    {
+      "id": "rag-vecstore",
+      "from": "rag_engine",
+      "to": "vector_store",
+      "label": "embed / retrieve"
+    },
+    {
+      "id": "rag-db",
+      "from": "rag_engine",
+      "to": "postgres",
+      "label": "persist RAG runs"
+    },
+    {
+      "id": "api-report",
+      "from": "rest_api",
+      "to": "report_renderer",
+      "label": "generate PDF",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "api-terminology",
+      "from": "api_client",
+      "to": "terminology_apis",
+      "label": "code lookup",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Frontend",
+      "items": [
+        "React 19 SPA served via Vite dev / Nginx",
+        "RouterProvider + AuthContext + ThemeProvider",
+        "fetch-based API client with Bearer JWT"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Security",
+      "items": [
+        "OncePerRequestFilter validates JWT on every protected route",
+        "PBKDF2-HMAC-SHA256 (600k iterations) for passwords",
+        "CORS origins from TRIALSYNC_CORS_ORIGINS env var"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Screening",
+      "items": [
+        "Deterministic ScreeningEngine - no LLM in eligibility path",
+        "ScreeningBatchService wraps ScreeningService per-pair",
+        "Full transactional rollback on any pair failure"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "AI / RAG",
+      "items": [
+        "Groq API extracts import candidates (shape + quotation verified)",
+        "LangChain4j + all-MiniLM-L6-v2 embeds trial criteria",
+        "Gemini 1.5 Flash explains eligibility with citation provenance"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Data",
+      "items": [
+        "PostgreSQL via HikariCP + Flyway schema migrations",
+        "In-process LangChain4j EmbeddingStore for RAG vectors",
+        "Apache PDFBox renders multi-page screening reports"
+      ]
+    }
+  ]
+}

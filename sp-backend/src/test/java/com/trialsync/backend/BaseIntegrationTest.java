@@ -1,8 +1,6 @@
 package com.trialsync.backend;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.util.Properties;
+import com.trialsync.backend.TrialSyncApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -11,21 +9,9 @@ import org.springframework.test.context.ActiveProfiles;
 public abstract class BaseIntegrationTest {
 
     static {
-        File envFile = new File(".env");
-        if (!envFile.exists()) {
-            envFile = new File("sp-backend/.env");
-        }
-        if (envFile.exists()) {
-            try (FileInputStream fis = new FileInputStream(envFile)) {
-                Properties props = new Properties();
-                props.load(fis);
-                props.forEach((k, v) -> {
-                    if (System.getProperty(k.toString()) == null && System.getenv(k.toString()) == null) {
-                        System.setProperty(k.toString(), v.toString());
-                    }
-                });
-            } catch (Exception ignored) {
-            }
-        }
+        // Delegates to the application's loader so tests resolve .env exactly like the
+        // running app does (walking up from the working directory), instead of having a
+        // second copy of the lookup that can silently drift from production behaviour.
+        TrialSyncApplication.loadDotenv();
     }
 }
